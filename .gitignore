@@ -1,0 +1,20 @@
+# Dependencies and logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Environment files (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# SQLite databases
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+
+# Tests / tooling
+coverage/
+.DS_Store
+Thumbs.db
