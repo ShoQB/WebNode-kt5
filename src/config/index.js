@@ -47,4 +47,9 @@ module.exports = {
     windowMs: 15 * 60 * 1000,
     max: 10,
   },
+  chat: {
+    messageMaxLength: positiveInt(process.env.CHAT_MESSAGE_MAX_LENGTH, 2000),
+    roomNameMaxLength: positiveInt(process.env.CHAT_ROOM_NAME_MAX_LENGTH, 50),
+    roomHistoryLimit: positiveInt(process.env.CHAT_ROOM_HISTORY_LIMIT, 20),
+  },
 };

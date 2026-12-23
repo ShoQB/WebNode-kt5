@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
@@ -20,11 +21,20 @@ function createApp() {
 
   // Security headers: X-Frame-Options, X-Content-Type-Options,
   // Content-Security-Policy, Strict-Transport-Security, etc.
-  app.use(helmet());
+  // `connect-src` additionally allows same-origin WebSocket traffic for
+  // Socket.IO (HTTP long-polling is already covered by 'self').
+  const cspDirectives = {
+    ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+    'connect-src': ["'self'", 'ws:', 'wss:'],
+  };
+  app.use(helmet({ contentSecurityPolicy: { directives: cspDirectives } }));
 
   // Limit request bodies to 10kb; larger payloads are rejected with 413.
   app.use(express.json({ limit: config.bodyLimit }));
   app.use(cookieParser());
+
+  // Browser demo of the Socket.IO chat (uses the same JWT auth endpoints).
+  app.use('/chat', express.static(path.join(__dirname, '..', 'public', 'chat')));
 
   app.get('/', (req, res) => res.json({ ok: true, service: 'blog-api' }));
 

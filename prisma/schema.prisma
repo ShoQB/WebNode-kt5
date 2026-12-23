@@ -17,6 +17,7 @@ model User {
   createdAt     DateTime       @default(now())
   posts         Post[]
   refreshTokens RefreshToken[]
+  chatMessages  ChatMessage[]
 }
 
 model RefreshToken {
@@ -46,4 +47,28 @@ model Tag {
   id    Int    @id @default(autoincrement())
   name  String @unique
   posts Post[]
+}
+
+/// Named chat room. Rows are created lazily when a user joins a room.
+model ChatRoom {
+  id        Int           @id @default(autoincrement())
+  name      String        @unique
+  createdAt DateTime      @default(now())
+  messages  ChatMessage[]
+}
+
+/// A persisted chat message. `roomId` is null for messages of the global
+/// chat (event `message:send`), and set for messages inside a room
+/// (event `room:message`).
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  content   String
+  roomId    Int?
+  room      ChatRoom? @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([roomId, createdAt])
+  @@index([authorId])
 }

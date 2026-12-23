@@ -1,10 +1,17 @@
 const app = require('./app');
 const config = require('./config');
 const prisma = require('./lib/prisma');
+const { createRealtimeServer } = require('./realtime');
 
 const server = app.listen(config.port, () => {
   console.log(`Server listening on http://localhost:${config.port}`);
+  console.log(`Socket.IO ready on ws://localhost:${config.port}`);
 });
+
+// Socket.IO is attached to the same HTTP server as Express, so HTTP routes
+// and WebSocket/HTTP long-polling share one port.
+const io = createRealtimeServer(server);
+server.io = io;
 
 let shuttingDown = false;
 
@@ -14,7 +21,9 @@ async function shutdown(signal) {
 
   console.log(`${signal} received, shutting down gracefully...`);
 
-  server.close(async () => {
+  // Close active Socket.IO clients and the HTTP server, then release Prisma.
+  io.disconnectSockets(true);
+  io.close(async () => {
     try {
       await prisma.$disconnect();
       process.exit(0);

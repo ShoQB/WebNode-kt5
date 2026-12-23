@@ -39,6 +39,10 @@ describe('Security measures', () => {
     expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['content-security-policy']).toBeDefined();
+    // Socket.IO needs same-origin WebSocket connections in addition to 'self'.
+    expect(res.headers['content-security-policy']).toContain(
+      "connect-src 'self' ws: wss:"
+    );
     expect(res.headers['x-powered-by']).toBeUndefined();
 
     // Security headers are present on error responses too.

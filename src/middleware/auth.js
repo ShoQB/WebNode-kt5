@@ -1,6 +1,7 @@
-const prisma = require('../lib/prisma');
-const { verifyAccessToken } = require('../utils/jwt');
-const { publicUserSelect } = require('../utils/users');
+const {
+  extractBearerToken,
+  findUserByAccessToken,
+} = require('../services/authService');
 
 /**
  * Requires a valid `Authorization: Bearer <accessToken>` header.
@@ -8,30 +9,14 @@ const { publicUserSelect } = require('../utils/users');
  * request, so role changes and account deletions take effect immediately.
  */
 async function authenticate(req, res, next) {
-  const header = req.headers.authorization || '';
-  const match = /^Bearer\s+(.+)$/i.exec(header);
+  const token = extractBearerToken(req.headers.authorization);
 
-  if (!match) {
+  if (!token) {
     return res.status(401).json({ error: 'Authentication required' });
   }
 
-  let payload;
   try {
-    payload = verifyAccessToken(match[1].trim());
-  } catch (error) {
-    return res.status(401).json({ error: 'Invalid or expired access token' });
-  }
-
-  const userId = Number(payload.sub);
-  if (!Number.isInteger(userId)) {
-    return res.status(401).json({ error: 'Invalid or expired access token' });
-  }
-
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: publicUserSelect,
-    });
+    const user = await findUserByAccessToken(token);
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid or expired access token' });

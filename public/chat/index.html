@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebNode Chat — Socket.IO</title>
+    <link rel="icon" type="image/svg+xml" href="/chat/favicon.svg" />
+    <link rel="stylesheet" href="/chat/chat.css" />
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/chat/chat.js" defer></script>
+  </head>
+  <body>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <main id="auth-view" class="auth-view">
+      <section class="auth-card">
+        <div class="brand">WebNode Chat</div>
+        <p class="eyebrow">КТ №5 · Socket.IO + JWT</p>
+        <h1>Вход в чат</h1>
+        <p class="muted">
+          Используйте аккаунт Blog API из КТ №4. Access-токен проверяется
+          middleware при подключении к Socket.IO.
+        </p>
+
+        <form id="auth-form" novalidate>
+          <label class="field">
+            <span>Email</span>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="user@example.com"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span>Пароль</span>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Не менее 6 символов"
+              minlength="6"
+              maxlength="72"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span>Имя <small>(необязательно, для регистрации)</small></span>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              maxlength="100"
+              placeholder="Иван"
+            />
+          </label>
+
+          <p id="auth-error" class="form-error" role="alert" hidden></p>
+
+          <div class="auth-actions">
+            <button id="login-btn" class="btn primary" type="submit">Войти</button>
+            <button id="register-btn" class="btn ghost" type="button">
+              Зарегистрироваться
+            </button>
+          </div>
+        </form>
+
+        <p class="hint">
+          Самостоятельная регистрация всегда создаёт пользователя с ролью
+          <code>USER</code>. Если аккаунт уже есть — просто войдите.
+        </p>
+      </section>
+    </main>
+
+    <div id="chat-view" class="chat-view" hidden>
+      <aside class="sidebar">
+        <div>
+          <div class="brand">WebNode Chat</div>
+          <p class="eyebrow">Socket.IO + JWT</p>
+        </div>
+
+        <section class="panel">
+          <h2>Онлайн <span id="online-count" class="badge">0</span></h2>
+          <ul id="online-list" class="online-list"></ul>
+        </section>
+
+        <section class="panel">
+          <h2>Комнаты</h2>
+          <form id="room-form" class="room-form">
+            <input
+              id="room-input"
+              name="room"
+              type="text"
+              maxlength="50"
+              autocomplete="off"
+              placeholder="например, general"
+              aria-label="Название комнаты"
+            />
+            <button class="btn primary" type="submit">Войти</button>
+          </form>
+
+          <div id="active-room" class="active-room" hidden>
+            <div>
+              <span class="muted small">Текущая комната</span>
+              <strong id="active-room-name"></strong>
+            </div>
+            <button id="leave-room-btn" class="btn ghost small" type="button">
+              Выйти
+            </button>
+          </div>
+
+          <p class="hint small">
+            Название комнаты: латиница, цифры, «_» и «-». Комната создаётся при
+            первом входе, история сообщений хранится в БД.
+          </p>
+        </section>
+
+        <section class="panel user-panel">
+          <div>
+            <div id="current-user-name" class="user-name"></div>
+            <div id="current-user-role" class="muted small"></div>
+          </div>
+          <button id="logout-btn" class="btn ghost small" type="button">
+            Выйти из аккаунта
+          </button>
+        </section>
+      </aside>
+
+      <section class="chat-main">
+        <header class="chat-header">
+          <div class="tabs" role="tablist" aria-label="Чаты">
+            <button
+              id="global-tab"
+              class="tab active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >
+              Общий чат
+            </button>
+            <button
+              id="room-tab"
+              class="tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              disabled
+            >
+              Комната
+            </button>
+          </div>
+          <div id="connection-status" class="connection connecting">
+            подключение…
+          </div>
+        </header>
+
+        <div
+          id="messages"
+          class="messages"
+          aria-live="polite"
+          aria-label="Сообщения"
+        ></div>
+
+        <form id="message-form" class="composer">
+          <input
+            id="message-input"
+            name="message"
+            type="text"
+            maxlength="2000"
+            autocomplete="off"
+            placeholder="Написать сообщение…"
+            aria-label="Текст сообщения"
+          />
+          <button class="btn primary" type="submit">Отправить</button>
+        </form>
+      </section>
+    </div>
+  </body>
+</html>

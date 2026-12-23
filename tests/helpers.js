@@ -12,6 +12,8 @@ function uniqueEmail(prefix = 'user') {
 }
 
 async function resetDatabase() {
+  await prisma.chatMessage.deleteMany();
+  await prisma.chatRoom.deleteMany();
   await prisma.refreshToken.deleteMany();
   await prisma.post.deleteMany();
   await prisma.tag.deleteMany();
